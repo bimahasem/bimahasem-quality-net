@@ -2,6 +2,7 @@
 
 ENV['RAILS_ENV'] ||= 'test'
 ENV['SECRET_KEY_BASE'] ||= 'test_secret_key_base_for_ci_quality_net_1234567890'
+ENV['ALLOWED_ORIGINS'] ||= 'http://localhost:5173'
 
 require_relative '../config/environment'
 abort('The Rails environment is running in production mode!') if Rails.env.production?

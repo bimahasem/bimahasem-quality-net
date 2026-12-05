@@ -54,6 +54,11 @@ jobs:
       SECRET_KEY_BASE: test_secret_key_base_for_ci_quality_net_1234567890
       GEMINI_API_KEY: dummy_test_key
       REDIS_URL: redis://localhost:6379/1
+      ALLOWED_ORIGINS: http://localhost:5173
+      APP_BASE_URL: http://localhost:3001
+      GEMINI_LIVE_MODEL: gemini-2.0-flash-live-001
+      GEMINI_FLASH_MODEL: gemini-2.0-flash-001
+      GEMINI_PRO_MODEL: gemini-2.0-pro-001
 
     steps:
       - name: Checkout repository
