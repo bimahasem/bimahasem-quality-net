@@ -48,8 +48,11 @@ module Api
       end
 
       def set_portfolio_skill
-        @portfolio_skill = PortfolioSkill.joins(:portfolio)
-                                         .find(params[:id])
+        # Portfolio skills inherit tenancy through portfolio → session.
+        @portfolio_skill = PortfolioSkill
+                           .joins(portfolio: :session)
+                           .where(sessions: { tenant_id: current_tenant_id })
+                           .find(params[:id])
       rescue ActiveRecord::RecordNotFound
         json_error("Portfolio skill not found", :not_found)
       end

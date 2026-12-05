@@ -150,6 +150,10 @@ module Portfolios
     def save_skills(portfolio, response)
       data = response.is_a?(Hash) ? response : JSON.parse(response)
 
+      coverage_by_skill_id    = @session.coverage_maps.where.not(skill_id: nil)
+                                             .index_by { |map| map.skill_id.to_s.downcase }
+      coverage_by_skill_label = @session.coverage_maps.index_by { |map| normalize_skill_label(map.skill_label) }
+
       # Destroy existing skills (idempotent regeneration)
       portfolio.portfolio_skills.destroy_all
 
@@ -159,7 +163,7 @@ module Portfolios
           skill_label:        skill_data['skill_label'],
           is_discovered:      false,
           ai_level:           skill_data['level'].to_i.clamp(1, 5),
-          ai_confidence:      skill_data['confidence'],
+          ai_confidence:      confidence_for(skill_data, coverage_by_skill_id, coverage_by_skill_label),
           evidence:           Array(skill_data['evidence']).first(3),
           competency_summary: skill_data['competency_summary']
         )
@@ -171,11 +175,32 @@ module Portfolios
           skill_label:        skill_data['skill_label'],
           is_discovered:      true,
           ai_level:           skill_data['level'].to_i.clamp(1, 5),
-          ai_confidence:      skill_data['confidence'],
+          ai_confidence:      confidence_for(skill_data, coverage_by_skill_id, coverage_by_skill_label),
           evidence:           Array(skill_data['evidence']).first(3),
           competency_summary: skill_data['competency_summary']
         )
       end
+    end
+
+    # Confidence is derived from the session's CoverageMap; the LLM-provided
+    # confidence value is intentionally ignored so it cannot overstate evidence.
+    def confidence_for(skill_data, coverage_by_skill_id, coverage_by_skill_label)
+      skill_id = skill_data['skill_id'].to_s.strip.downcase.presence
+      map = coverage_by_skill_id[skill_id] if skill_id
+      map ||= coverage_by_skill_label[normalize_skill_label(skill_data['skill_label'])]
+      return 'low' unless map
+
+      if map.state == 'covered' && map.probe_count >= 3
+        'high'
+      elsif map.state == 'partial' || map.probe_count == 2
+        'medium'
+      else
+        'low'
+      end
+    end
+
+    def normalize_skill_label(label)
+      label.to_s.strip.downcase
     end
   end
 end

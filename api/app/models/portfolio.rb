@@ -13,6 +13,12 @@ class Portfolio < ApplicationRecord
   scope :failed,      -> { where(generation_status: 'failed') }
   scope :generating,  -> { where(generation_status: 'generating') }
 
+  # Portfolios inherit tenancy from their session. Used by controllers so a
+  # cross-tenant numeric ID resolves as not found instead of leaking data.
+  scope :for_tenant, ->(tenant_id) {
+    joins(:session).where(sessions: { tenant_id: tenant_id })
+  }
+
   def complete?    = generation_status == 'complete'
   def generating?  = generation_status == 'generating'
   def failed?      = generation_status == 'failed'
