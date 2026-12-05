@@ -20,7 +20,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.3.2'
+          ruby-version: '3.3'
 
       - name: Enforce Definition of Ready & Test Presence
         run: ruby .github/scripts/check_pr_ready.rb
@@ -62,7 +62,7 @@ jobs:
       - name: Set up Ruby and install gems
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.3.2'
+          ruby-version: '3.3'
           working-directory: api
           bundler-cache: true
 
