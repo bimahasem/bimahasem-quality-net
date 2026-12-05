@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'AUD-03: Deterministic N10 Confidence Score Calculation', type: :service do
+RSpec.describe Portfolios::Generator, 'AUD-03: Deterministic N10 Confidence Score Calculation', type: :service do
   let!(:org) do
     Organization.create!(
       name: 'Integrity Org',
