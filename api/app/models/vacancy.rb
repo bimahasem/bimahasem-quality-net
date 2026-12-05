@@ -12,3 +12,5 @@ class Vacancy < ApplicationRecord
                                  allow_destroy: true,
                                  reject_if: :all_blank
 end
+
+# TODO: review minimum vacancy skills requirement
