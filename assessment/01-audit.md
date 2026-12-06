@@ -48,7 +48,7 @@ Rather than isolated one-off mistakes, these findings stem from four recurring e
   2. Copy the generated `invite_url` and open it in a new browser tab.
   3. The browser navigates to `http://localhost:3001/interview/<token>` (API server) and returns a `Routing Error` instead of loading the web app on port `5173`.
   4. **Code Evidence:** In `api/app/models/session.rb` (line 28), `invite_url` builds the link using the API host/port (`3001`) rather than the frontend URL (`5173`).
-- **Status:** `Remaining`
+- **Status:** `Fixed`
 
 ---
 
@@ -60,7 +60,7 @@ Rather than isolated one-off mistakes, these findings stem from four recurring e
   1. Because the post-invite UI path is blocked by `AUD-01`, verification was performed by inspecting backend models and controllers.
   2. `Assessment`, `Vacancy`, and `Session` include `TenantScoped` (`api/app/models/concerns/tenant_scoped.rb`, lines 13–31), whereas `Portfolio` (`api/app/models/portfolio.rb`, lines 3–10) and `FitGapReport` (`api/app/models/fit_gap_report.rb`, lines 3–8) do not.
   3. **Code Evidence:** `PortfoliosController` (`api/app/controllers/api/v1/portfolios_controller.rb`, lines 81–110) and `PortfolioSkillsController` (`api/app/controllers/api/v1/portfolio_skills_controller.rb`, lines 49–52) call `.find(params[:id])` directly without scoping to the active tenant.
-- **Status:** `Remaining`
+- **Status:** `Fixed`
 
 ---
 
@@ -72,7 +72,7 @@ Rather than isolated one-off mistakes, these findings stem from four recurring e
   1. `docs/PRD-01.md` (lines 364–367) defines strict rules: `high` (`probe_count >= 3` and `covered`), `medium` (`probe_count = 2` or `partial`), `low` (`probe_count <= 1` or `initiated`).
   2. Inspect portfolio persistence logic in `api/app/services/portfolios/generator.rb` (lines 160–164).
   3. **Code Evidence:** `Portfolios::Generator` saves `ai_confidence: skill_data['confidence']` directly from the LLM JSON response without recalculating from `CoverageMap`, and `PortfolioSkill` (`api/app/models/portfolio_skill.rb`, lines 9–11) only validates inclusion in `%w[high medium low]`.
-- **Status:** `Remaining`
+- **Status:** `Fixed`
 
 ---
 
